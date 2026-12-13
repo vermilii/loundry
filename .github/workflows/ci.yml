@@ -46,14 +46,20 @@ jobs:
         with:
           gradle-version: "9.5.0"
 
+      # Fix 2026-12-13 (CI #1 gagal di langkah ini, exit code 1):
+      # menjalankan Gradle di folder kosong tanpa settings file adalah
+      # error sejak Gradle 7 ("does not contain a Gradle build"), jadi
+      # folder sementara diberi settings.gradle kosong dulu, dan tugas
+      # wrapper diarahkan ke root project dengan ":wrapper".
       - name: Generate Gradle wrapper
         run: |
           mkdir -p /tmp/wrapper-gen
           cd /tmp/wrapper-gen
-          gradle wrapper --gradle-version 9.5.0 --distribution-type all
+          touch settings.gradle
+          gradle :wrapper --gradle-version 9.5.0 --distribution-type all
           mkdir -p "$GITHUB_WORKSPACE/android/gradle/wrapper"
           cp gradlew gradlew.bat "$GITHUB_WORKSPACE/android/"
-          cp gradle/wrapper/gradle-wrapper.jar "$GITHUB_WORKSPACE/android/gradle/wrapper/"
+          cp gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties "$GITHUB_WORKSPACE/android/gradle/wrapper/"
           chmod +x "$GITHUB_WORKSPACE/android/gradlew"
           ls -lh "$GITHUB_WORKSPACE/android/gradle/wrapper/"
 
