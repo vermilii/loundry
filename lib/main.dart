@@ -30,6 +30,8 @@ class MyApp extends StatelessWidget {
               Text('Laundry Modern — Milestone 0'),
               SizedBox(height: 12),
               Text('Aplikasi berhasil dibuka.'),
+              SizedBox(height: 8),
+              Text('Build 10 — 14 Desember 2026'),
             ],
           ),
         ),
