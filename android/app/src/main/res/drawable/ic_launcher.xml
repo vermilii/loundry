@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Milestone 0 placeholder launcher icon (text-only upload path).
+         Replace with the real mipmap icons later via a laptop push. -->
+    <path
+        android:fillColor="#0E7C86"
+        android:pathData="M0,0h108v108h-108z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24a30,30 0,1 1,0 60a30,30 0,1 1,0 -60" />
+    <path
+        android:fillColor="#BFE8EC"
+        android:pathData="M54,33a21,21 0,1 1,0 42a21,21 0,1 1,0 -42" />
+    <path
+        android:fillColor="#0E7C86"
+        android:pathData="M38,60c5,-6 10,2 16,-2c5,-4 10,3 16,-1l0,9a21,21 0,0 1,-32,3z" />
+</vector>
