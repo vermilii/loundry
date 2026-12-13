@@ -1,0 +1,73 @@
+# Laundry Modern — Milestone 0 CI
+#
+# Standard Gradle build via GitHub Actions. No manual APK assembly.
+# The Muse sandbox previously could not run the standard Gradle build
+# (Java sandbox TCP / Gradle distribution download failure), so this
+# workflow — not a sandbox build — is the intended verification path
+# for producing a debug APK that can be tested on a real phone.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: Analyze, test, build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.2"
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      # Option B (text-only upload path): gradle-wrapper.jar is binary and
+      # the gradlew scripts never landed in the repo, so generate the
+      # wrapper here. Generation runs in a temp dir so Gradle does not try
+      # to configure the Flutter Android project (which needs
+      # local.properties) just to create the wrapper files.
+      - name: Set up Gradle (to generate the missing wrapper)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.5.0"
+
+      - name: Generate Gradle wrapper
+        run: |
+          mkdir -p /tmp/wrapper-gen
+          cd /tmp/wrapper-gen
+          gradle wrapper --gradle-version 9.5.0 --distribution-type all
+          mkdir -p "$GITHUB_WORKSPACE/android/gradle/wrapper"
+          cp gradlew gradlew.bat "$GITHUB_WORKSPACE/android/"
+          cp gradle/wrapper/gradle-wrapper.jar "$GITHUB_WORKSPACE/android/gradle/wrapper/"
+          chmod +x "$GITHUB_WORKSPACE/android/gradlew"
+          ls -lh "$GITHUB_WORKSPACE/android/gradle/wrapper/"
+
+      - name: Build debug APK (standard Gradle build)
+        run: flutter build apk --debug
+
+      - name: Show APK checksum
+        run: |
+          ls -lh build/app/outputs/flutter-apk/app-debug.apk
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: laundry-modern-milestone-0-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
